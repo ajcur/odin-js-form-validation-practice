@@ -16,31 +16,42 @@ const email = {
     fieldName: "E-Mail",
     inputField: document.querySelector("#email"),
     errorField: document.querySelector("#email + span.error"),
-    validity: {},
+    validity: {
+        notEmpty: false,
+        correctPattern: false,
+    },
 };
 const country = {
     fieldName: "Country",
     inputField: document.querySelector("#country"),
     errorField: document.querySelector("#country + span.error"),
-    validity: {},
 };
 const postcode = {
     fieldName: "Postal Code",
     inputField: document.querySelector("#postcode"),
     errorField: document.querySelector("#postcode + span.error"),
-    validity: {},
+    validity: {
+        notEmpty: false,
+        correctPattern: false,
+    },
 };
 const password1 = {
     fieldName: "Password",
     inputField: document.querySelector("#password1"),
     errorField: document.querySelector("#password1 + span.error"),
-    validity: {},
+    validity: {
+        notEmpty: false,
+        longEnough: false,
+    },
 };
 const password2 = {
     fieldName: "Repeat Password",
     inputField: document.querySelector("#password2"),
     errorField: document.querySelector("#password2 + span.error"),
-    validity: {},
+    validity: {
+        notEmpty: false,
+        identical: false,
+    },
 };
 
 const emailConstraint = {
@@ -48,7 +59,7 @@ const emailConstraint = {
     message: "E-Mail field must have a valid e-mail address.",
 };
 
-const countryConstraints = {
+const postcodeConstraints = {
     Switzerland: {
         pattern: new RegExp("^(CH-)?\\d{4}$"),
         message:
@@ -95,7 +106,7 @@ function isLongEnough(data) {
     }
 }
 
-function isIdentical(data1, data2) {
+function isIdentical(data2, data1) {
     let inputField1 = data1.inputField;
     let inputField2 = data2.inputField;
 
@@ -110,83 +121,80 @@ function hideError(data) {
     data.errorField.textContent = "";
 }
 
-function showError(data, violatedConstraint) {
+function updateErrorMessage(data) {
     let message;
-    switch (violatedConstraint) {
-        case "notEmpty":
-            message = `${data.fieldName} cannot be empty.`;
-            break;
-        case "correctPattern":
-            if (data.fieldName === "E-Mail") {
-                message = emailConstraint.message;
-            } else if (data.fieldName === "Postal Code") {
-                message = countryConstraints[country.inputField.value].message;
-            }
-            break;
-        case "longEnough":
-            message = `${data.fieldName} must be at least ${minLength} characters. Current input is ${data.inputField.value.length} characters.`;
-            break;
-        case "identical":
-            message = "Passwords must be identical.";
-            break;
+
+    if (data.fieldName === "E-Mail") {
+        data.validity.correctPattern
+            ? (message = "")
+            : (message = emailConstraint.message);
     }
+
+    if (data.fieldName === "Postal Code") {
+        data.validity.correctPattern
+            ? (message = "")
+            : (message = postcodeConstraints[country.inputField.value].message);
+    }
+
+    if (data.fieldName === "Password") {
+        data.validity.longEnough
+            ? (message = "")
+            : (message = `${data.fieldName} must be at least ${minLength} characters long. Current input is ${data.inputField.value.length} characters.`);
+    }
+
+    if (data.fieldName === "Repeat Password") {
+        data.validity.identical
+            ? (message = "")
+            : (message = "Passwords must be identical.");
+    }
+
+    data.validity.notEmpty
+        ? (message = message)
+        : (message = `${data.fieldName} cannot be empty.`);
+
+    data.inputField.setCustomValidity(message);
     data.errorField.textContent = message;
 }
 
 function validateEmail() {
-    if (!isNotEmpty(email)) {
-        showError(email, "notEmpty");
-        return;
-    }
-    if (!isCorrectPattern(email, emailConstraint.pattern)) {
-        showError(email, "correctPattern");
-        return;
-    }
-    hideError(email);
+    email.validity.notEmpty = isNotEmpty(email);
+    email.validity.correctPattern = isCorrectPattern(
+        email,
+        emailConstraint.pattern
+    );
+
+    updateErrorMessage(email);
 }
 
 function validatePostcode() {
-    if (!isNotEmpty(postcode)) {
-        showError(postcode, "notEmpty");
-        return;
-    }
-    if (
-        !isCorrectPattern(
-            postcode,
-            countryConstraints[country.inputField.value].pattern
-        )
-    ) {
-        showError(postcode, "correctPattern");
-        return;
-    }
-    hideError(postcode);
+    postcode.validity.notEmpty = isNotEmpty(postcode);
+    postcode.validity.correctPattern = isCorrectPattern(
+        postcode,
+        postcodeConstraints[country.inputField.value].pattern
+    );
+
+    updateErrorMessage(postcode);
 }
 
 function validatePassword1() {
-    if (!isNotEmpty(password1)) {
-        showError(password1, "notEmpty");
-        return;
-    }
-    hideError(password1);
+    password1.validity.notEmpty = isNotEmpty(password1);
+    password1.validity.longEnough = isLongEnough(password1);
+
+    updateErrorMessage(password1);
 }
 
 function validatePassword2() {
-    if (!isNotEmpty(password2)) {
-        showError(password2, "notEmpty");
-        return;
-    }
-    if (!isIdentical(password1, password2)) {
-        showError(password2, "identical");
-        return;
-    }
-    hideError(password2);
+    password2.validity.notEmpty = isNotEmpty(password2);
+    password2.validity.identical = isIdentical(password2, password1);
+
+    updateErrorMessage(password2);
 }
 
-email.inputField.addEventListener("change", validateEmail);
-country.inputField.addEventListener("change", validatePostcode);
-postcode.inputField.addEventListener("change", validatePostcode);
-password1.inputField.addEventListener("change", validatePassword1);
-password2.inputField.addEventListener("change", validatePassword2);
+email.inputField.addEventListener("input", validateEmail);
+country.inputField.addEventListener("input", validatePostcode);
+postcode.inputField.addEventListener("input", validatePostcode);
+password1.inputField.addEventListener("input", validatePassword1);
+password2.inputField.addEventListener("input", validatePassword2);
 
 submitBtn.addEventListener("click", (event) => {
     event.preventDefault();
