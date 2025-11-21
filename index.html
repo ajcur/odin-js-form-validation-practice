@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Form Validation Practice</title>
+        <link rel="stylesheet" href="styles.css" />
+        <script src="javascript.js" defer></script>
+    </head>
+    <body>
+        <form novalidate>
+            <label for="email"
+                >E-Mail:
+                <input type="email" name="email" id="email" />
+                <span class="error" aria-live="polite"></span>
+            </label>
+            <label for="country"
+                >Country:
+                <select type="dropdown" name="country" id="country">
+                    <option>Germany</option>
+                    <option>Switzerland</option>
+                    <option>Netherlands</option>
+                </select>
+                <span class="error" aria-live="polite"></span>
+            </label>
+            <label for="postcode"
+                >Post Code:
+                <input type="text" name="postcode" id="postcode" />
+                <span class="error" aria-live="polite"></span>
+            </label>
+            <label for="password1">
+                Password:
+                <input type="password" name="password1" id="password1" />
+                <span class="error" aria-live="polite"></span>
+            </label>
+            <label for="password2"
+                >Repeat Password:
+                <input type="password" name="password2" id="password2" />
+                <span class="error" aria-live="polite"></span>
+            </label>
+            <button type="submit">Submit</button>
+        </form>
+    </body>
+</html>
